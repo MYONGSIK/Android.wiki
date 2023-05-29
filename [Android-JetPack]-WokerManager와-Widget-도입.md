@@ -55,10 +55,41 @@ Manifest
 
 ### 2. Widget UI 개발: 
 Widget Layout을 구성하기 위한 xml 파일을 구성합니다. 이때의 주의사항이 있습니다. 
-주의사항
 - 제한된 레이아웃 컨테이너: FrameLayout, LinearLayout, RelativeLayout과 같은 몇 가지 기본적인 레이아웃 컨테이너로 제한되어 있습니다. (constraint 는 사용 불가능)
 - 제한된 위젯 컴포넌트: Widget 레이아웃에서는 다양한 위젯 컴포넌트를 사용할 수 있지만, 모든 컴포넌트가 사용 가능한 것은 아닙니다. 사용 가능한 위젯 컴포넌트에는 TextView, ImageView, ProgressBar, Button 등이 있습니다. 그러나 사용자 인터랙션을 위한 EditText와 같은 일부 컴포넌트는 사용할 수 없습니다.
 - 제한된 스타일과 속성: Widget 레이아웃에서는 사용할 수 있는 스타일과 속성도 제한됩니다. 일부 스타일이나 속성은 Widget 레이아웃에서 제대로 동작하지 않을 수 있습니다. 예를 들어, 일부 뷰의 android:layout_weight 속성이나 android:visibility 속성은 제한적으로 동작할 수 있습니다.
  
+### 3. Widget 백그라운드 API 통신을 위한 Worker Manager 개발:
+ 명식이 프로젝트에서는 현재 Repository 패턴과 Hilt를 통해 Android Architecture를 구현하고자 하고 있습니다. 그렇기에 API통신을 위한 비즈니스 로직을 Worker Manager에서 호출하기 위해서는 FoodRepository의 의존성을 Hilt를 통해 참조 가능하도록 구성하여야 합니다. 하지만 Worker Manager에서 Hilt를 사용하기 위해서는 추가적인 과정이 필요했습니다.
+<br>
+참고 링크
+- https://developer.android.com/topic/libraries/architecture/workmanager/advanced/custom-configuration?hl=ko
+- https://stackoverflow.com/questions/63472624/can-not-inject-workmanager-constructor-with-hilt
+- https://stackoverflow.com/questions/65662835/injecting-coroutineworker-using-hilt
+
+위 링크와 같이 라이브러리를 추가하고 Provider의 명시적인 선언과 Application 단에서의 HiltWorkerFactory의 Setting을 통해서 의존성 주입시 발생하는 에러를 방지하였습니다.
+
+위젯이 메뉴를 보여주기 위해서 API통신을 시작할 때 WorkerManager의 예약은 총 2가지 유형의 형태로 실행되도록 하였습니다.
+1. OneTimeWorkRequestBuilder를 통해 즉시 API통신 후 메뉴를 보여주도록 했습니다.
+2. PeriodicWorkRequestBuilder를 통해 1시간마다 API 통신 이후 Menu RemoteView에 접근하여 데이터를 업로드 하도록 처리하였습니다.
+
+
+```
+private fun startWidgetUpdateWorker(context: Context) {
+    val updateOnceRequest = OneTimeWorkRequestBuilder<UpdateWidgetWorker>()
+        .setConstraints(constraints)
+        .build()
+
+    val updateRequest = PeriodicWorkRequestBuilder<UpdateWidgetWorker>(1, TimeUnit.HOURS)
+        .setConstraints(constraints)
+        .addTag(TAG)
+        .build()
+
+    WorkManager.getInstance(context).apply {
+        enqueue(updateOnceRequest)
+        enqueueUniquePeriodicWork(TAG, ExistingPeriodicWorkPolicy.REPLACE, updateRequest)
+    }
+}
+```
 
 계속 ...
