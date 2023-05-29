@@ -1,4 +1,4 @@
-# Android Kotlin 명식이 프로젝트 개발에서 Worker Manager를 활용한 Widget에서 API 통신 경험
+Android Kotlin 명식이 프로젝트 개발에서 Worker Manager를 활용한 Widget에서 API 통신 경험
 
 소개: Android 앱 개발에서 백그라운드 작업을 효율적으로 처리하고자 할 때, Worker Manager는  이 글에서는 Android Kotlin 앱 개발 과정에서 Widget을 사용하여 API 통신을 수행하는 경험과 Worker Manager의 활용에 대해 소개하려고 합니다.
 
